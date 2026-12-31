@@ -1,0 +1,8 @@
+node_modules
+react
+vanilla
+dist
+.git
+.env.local
+*.md
+.DS_Store

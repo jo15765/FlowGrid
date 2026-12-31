@@ -1,0 +1,16 @@
+FROM node:26-alpine AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --include=dev
+COPY webpack.config.mjs ./
+COPY frontend ./frontend
+COPY shared ./shared
+RUN NODE_ENV=production BABEL_ENV=production npm run build
+
+FROM nginx:stable-alpine
+COPY nginx.main.conf /etc/nginx/nginx.conf
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/dist /usr/share/nginx/html
+RUN chown -R nginx:nginx /usr/share/nginx/html /var/cache/nginx /var/log/nginx /etc/nginx/conf.d /etc/nginx/nginx.conf
+USER nginx
+EXPOSE 8080
